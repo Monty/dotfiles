@@ -102,6 +102,7 @@ repos=(
     "swiftlang/swift"
     "nicklockwood/SwiftFormat"
     "fastfetch-cli/fastfetch"
+    "tw93/mole"
 )
 
 # Helper to map repo names to their local binary commands
@@ -114,6 +115,7 @@ get_binary_name() {
     yarnpkg/berry) echo "yarn" ;;
     coteditor/CotEditor) echo "cot" ;;
     nicklockwood/SwiftFormat) echo "swiftformat" ;;
+    tw93/mole) echo "mo" ;;
     *) basename "$repo" ;;
     esac
 }
@@ -218,8 +220,14 @@ for repo in "${repos[@]}"; do
             latest_date=$(echo "$github_info" | awk '{print $3}')
             latest_version=$(extract_github_version "$latest_tag")
 
-            if [[ -n $latest_version && -n $current_version ]]; then
-                if [[ $current_version != "$latest_version" ]]; then
+            # Only flag an update if GitHub's version is strictly newer.
+            # Guards against "latest" pointing at an older release, e.g.
+            # mole's V1.x.y-windows tags, or a local build ahead of GitHub.
+            if [[ -n $latest_version && -n $current_version &&
+                $current_version != "$latest_version" ]]; then
+                newest=$(printf "%s\n%s\n" "$current_version" \
+                    "$latest_version" | sort -V | tail -1)
+                if [[ $newest == "$latest_version" ]]; then
                     has_update=true
                 fi
             fi
