@@ -7,14 +7,9 @@
   },
   "modules": [
     {
-      "type": "title",
+      "type": "command",
       "key": "System details for",
-      "format": "{user-name-colored}@{host-name-colored}"
-    },
-    {
-      "type": "datetime",
-      "key": "Date",
-      "format": "{day-in-month}-{month-name-short}-{year}"
+      "text": "echo \"$(id -un)@$(hostname -s) $(date '+%Y-%m-%d %H:%M:%S')\""
     },
     {
       "type": "separator",
@@ -84,6 +79,7 @@
     "os",
     "kernel",
     "shell",
+    "editor",
     "terminal",
     "terminalfont",
     "locale",
