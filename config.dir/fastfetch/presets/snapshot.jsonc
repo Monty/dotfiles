@@ -82,6 +82,20 @@
       "times": 3
     },
     {
+      "type": "localip",
+      "showIpv6": true,
+      "showMac": true,
+      "showAllIps": true
+    },
+    {
+      "type": "publicip",
+      "timeout": 1000
+    },
+    {
+      "type": "separator",
+      "times": 3
+    },
+    {
       "type": "command",
       "key": "Go",
       "text": "/usr/local/go/bin/go version"
@@ -99,22 +113,40 @@
     },
     {
       "type": "command",
+      "key": "Python",
+      "text": "python --version"
+    },
+    {
+      "type": "command",
       "key": "Rust",
       "text": "rustc --version"
+    },
+    {
+      "type": "separator",
+      "times": 65
+    },
+    {
+      "type": "command",
+      "key": "Go apps",
+      "text": "echo; getGoAppVersions -q"
     },
     {
       "type": "separator",
       "times": 3
     },
     {
-      "type": "localip",
-      "showIpv6": true,
-      "showMac": true,
-      "showAllIps": true
+      "type": "command",
+      "key": "Rust apps",
+      "text": "echo; getRustAppVersions -q"
     },
     {
-      "type": "publicip",
-      "timeout": 1000
+      "type": "separator",
+      "times": 3
+    },
+    {
+      "type": "command",
+      "key": "Other apps",
+      "text": "echo; getOtherAppVersions -q"
     },
     {
       "type": "separator",
