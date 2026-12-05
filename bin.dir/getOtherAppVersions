@@ -84,38 +84,38 @@ done
 
 # GitHub repositories (owner/repo)
 repos=(
+    "psf/black"
+    "coteditor/CotEditor"
+    "eslint/eslint"
+    "fastfetch-cli/fastfetch"
+    "jotbirdhq/jotbird-cli"
     "kovidgoyal/kitty"
-    "volta-cli/volta"
+    "tw93/mole"
     "nodejs/node"
     "npm/cli"
-    "eslint/eslint"
     "microsoft/playwright"
     "pnpm/pnpm"
     "prettier/prettier"
-    "tree-sitter/tree-sitter"
-    "jotbirdhq/jotbird-cli"
-    "psf/black"
     "astral-sh/ruff"
-    "coteditor/CotEditor"
     "sass/dart-sass"
     "koalaman/shellcheck"
     "swiftlang/swift"
     "nicklockwood/SwiftFormat"
-    "fastfetch-cli/fastfetch"
-    "tw93/mole"
+    "tree-sitter/tree-sitter"
+    "volta-cli/volta"
 )
 
 # Helper to map repo names to their local binary commands
 get_binary_name() {
     local repo="$1"
     case "$repo" in
-    npm/cli) echo "npm" ;;
-    jotbirdhq/jotbird-cli) echo "jotbird" ;;
-    sass/dart-sass) echo "sass" ;;
-    yarnpkg/berry) echo "yarn" ;;
     coteditor/CotEditor) echo "cot" ;;
-    nicklockwood/SwiftFormat) echo "swiftformat" ;;
+    jotbirdhq/jotbird-cli) echo "jotbird" ;;
+    npm/cli) echo "npm" ;;
     tw93/mole) echo "mo" ;;
+    sass/dart-sass) echo "sass" ;;
+    nicklockwood/SwiftFormat) echo "swiftformat" ;;
+    yarnpkg/berry) echo "yarn" ;;
     *) basename "$repo" ;;
     esac
 }
