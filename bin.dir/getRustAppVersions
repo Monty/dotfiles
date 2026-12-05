@@ -19,7 +19,7 @@ function cleanup() {
 
 ERROR="\e[0;31m[Error]\e[0m"
 INFO="\e[0;34m[Info]\e[0m"
-CURL=(curl -fsSL --max-time 10 -A "getRustAppVersions (personal update checker)")
+CURL=(curl -fsSL --max-time 30 -A "getRustAppVersions (personal update checker)")
 
 help() {
     cat <<EOF
@@ -124,12 +124,13 @@ get_latest_version() {
             ;;
         esac
 
-        "${CURL[@]}" "https://api.github.com/repos/$github_repo/releases/latest" 2>/dev/null |
-            jq -r '.tag_name // empty' |
-            sed 's/^v//' || true # Remove 'v' prefix if present
+        local json
+        json=$("${CURL[@]}" "https://api.github.com/repos/$github_repo/releases/latest" 2>/dev/null) || return 0
+        jq -r '.tag_name // empty' <<<"$json" 2>/dev/null | sed 's/^v//' || true
     else
-        "${CURL[@]}" "https://crates.io/api/v1/crates/$crate" 2>/dev/null |
-            jq -r '.crate.max_stable_version // empty' || true
+        local json
+        json=$("${CURL[@]}" "https://crates.io/api/v1/crates/$crate" 2>/dev/null) || return 0
+        jq -r '.crate.max_stable_version // empty' <<<"$json" 2>/dev/null || true
     fi
 }
 
