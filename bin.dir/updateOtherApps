@@ -194,7 +194,15 @@ EOF
             swift)
                 # Apple's compiled programming language for Apple platforms
                 printf "Installing %s...\n" "$app"
-                swiftly update --assume-yes latest
+                old_version=$(echo "$line" |
+                    grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+                latest_version=$(echo "$line" |
+                    grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | tail -1)
+                swiftly install --assume-yes "$latest_version"
+                swiftly use --global-default "$latest_version"
+                if [[ $old_version != "$latest_version" ]]; then
+                    swiftly uninstall --assume-yes "$old_version"
+                fi
                 ;;
             swiftformat)
                 # Code formatter and style linter for Swift
