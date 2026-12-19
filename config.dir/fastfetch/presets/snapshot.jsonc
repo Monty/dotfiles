@@ -108,7 +108,7 @@
     {
       "type": "command",
       "key": "Node",
-      "text": "$HOME/.volta/bin/node --version",
+      "text": "node --version",
       "format": "node {1}"
     },
     {
