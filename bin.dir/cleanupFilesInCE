@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Delete relevant files older than 60 days from $CE
+
+# Make sure we are in the correct directory
+# shellcheck disable=SC2154
+cd "$CE" || exit
+source $WS/waitUntil.function
+
+printf "\n==> Looking for files older than 60 days to delete from \$CE:\n"
+
+# Store the list of files in a variable
+olderFiles=$(fd -I -t f -d 1 --older 60days "[0-9]{6}.csv|[0-9]{6}.tsv|[0-9]{6}.txt")
+
+# Check if any older files were found
+if [[ -z $olderFiles ]]; then
+    printf "==> No older files to delete\n"
+else
+    # Display the older files
+    printf "\n%s\n\n" "$olderFiles"
+
+    printf 'Permanently delete the above old files from $CE'
+    if waitUntil -N "?"; then
+        fd -I -t f -d 1 --older 60days "[0-9]{6}.csv|[0-9]{6}.tsv|[0-9]{6}.txt" -x rm
+        printf "==> Older files have been deleted\n"
+    else
+        printf "==> Older files were not deleted\n"
+    fi
+fi
