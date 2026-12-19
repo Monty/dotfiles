@@ -1,0 +1,6 @@
+[tools]
+node = "lts"
+"npm:eslint" = "latest"
+"npm:jotbird" = "latest"
+"npm:prettier" = "latest"
+"npm:tree-sitter-cli" = "latest"

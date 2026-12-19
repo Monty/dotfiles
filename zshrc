@@ -32,13 +32,6 @@ HISTSIZE=10000
 # shellcheck disable=SC2034
 SAVEHIST=10000
 
-# Some other useful environment variables
-# shellcheck disable=SC2155
-export PAGER=$(command -v moor || echo "less")
-export LESS=seMi
-export EDITOR=/usr/bin/vim
-export CLICOLOR=1
-
 # broot setup
 if type -p broot >/dev/null; then
     # shellcheck source=/dev/null
@@ -116,5 +109,8 @@ if [[ -f ~/.zsh_aliases ]]; then
     # shellcheck source=/dev/null
     . ~/.zsh_aliases
 fi
+
+# mise
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 # end of .zshrc

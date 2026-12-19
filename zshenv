@@ -22,6 +22,7 @@ fi
 # Global Preferences
 # shellcheck disable=SC2155
 export PAGER=$(command -v moor || echo "less")
+export LESS=seMi
 export EDITOR=/usr/bin/vim
 export CLICOLOR=1
 
@@ -29,13 +30,7 @@ export CLICOLOR=1
 export FULLCAST=50
 # export NO_MENUS="yes"
 
-# Setup other HOMES
-if /usr/libexec/java_home >/dev/null 2>/dev/null; then
-    JAVA_HOME=$(/usr/libexec/java_home)
-    export JAVA_HOME
-fi
-
-# pip and system local setup
+# system local setup
 # shellcheck disable=SC2206
 [[ -d "/usr/local/bin" ]] && path=("/usr/local/bin" $path)
 
@@ -53,10 +48,9 @@ if [[ -r "$HOME/.cargo/env" ]]; then
     export PATH="$HOME/.cargo/bin:$PATH"
 fi
 
-# Make sure ~/.volta/bin is in $PATH
-if [[ -d "$HOME/.volta" ]]; then
-    export VOLTA_HOME="$HOME/.volta"
-    export PATH="$VOLTA_HOME/bin:$PATH"
+# mise shims (non-interactive shells, ssh commands, scripts)
+if [[ -d "$HOME/.local/share/mise/shims" ]]; then
+    export PATH="$HOME/.local/share/mise/shims:$PATH"
 fi
 
 # Make sure swift utilities are in $PATH
@@ -83,9 +77,8 @@ for each in \
     /Applications/CMake.app/Contents/bin \
     /Applications/CotEditor.app/Contents/SharedSupport/bin \
     $HOME/.lmstudio/bin \
-    $HOME/Library/Python/3.9/bin \
     $HOME/Projects/dart-sass; do
     if [[ -d $each ]]; then
-        [[ -d $each ]] && path+=("$each")
+        path+=("$each")
     fi
 done

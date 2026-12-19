@@ -30,19 +30,6 @@ shopt -s histappend
 # update the values of LINES and COLUMNS.
 shopt -s checkwinsize
 
-# Make less more friendly for non-text input files, see lesspipe(1)
-[[ -x /usr/bin/lesspipe ]] && eval "$(SHELL=/bin/sh lesspipe)"
-
-# So we can edit .gpg files directly in Vim
-GPG_TTY=$(tty)
-export GPG_TTY
-
-# So we can retrieve version info from any public repo
-if [[ -f ~/.tokens ]]; then
-    # shellcheck source=/dev/null
-    source ~/.tokens
-fi
-
 # Make a sensible PATH and save it
 prepend_path() { [[ -d "$1" ]] && [[ ":$PATH:" != *":$1:"* ]] && export PATH="$1:$PATH"; }
 source_if() { [[ -r "$1" ]] && . "$1"; }
@@ -53,9 +40,6 @@ prepend_path "/usr/local/go/bin"
 # rust/cargo
 source_if "$HOME/.cargo/env"
 prepend_path "$HOME/.cargo/bin"
-# volta
-export VOLTA_HOME="$HOME/.volta"
-prepend_path "$VOLTA_HOME/bin"
 # swiftly
 source_if "$HOME/.swiftly/env.sh"
 prepend_path "$HOME/.swiftly/bin"
@@ -68,16 +52,11 @@ prepend_path "$HOME/bin"
 for each in \
     /usr/local/bin \
     $HOME/go/bin \
-    $HOME/.cargo/bin \
     /Applications/kitty.app/Contents/MacOS \
     /Applications/CotEditor.app/Contents/SharedSupport/bin \
     /Applications/CMake.app/Contents/bin \
     $HOME/.lmstudio/bin \
-    $HOME/Library/Python/3.9/bin \
-    $HOME/.gem/ruby/2.7.0/bin \
-    $HOME/Projects/dart-sass \
-    /usr/local/git/bin \
-    /usr/X11/bin; do
+    $HOME/Projects/dart-sass; do
     if [[ -d $each ]]; then
         # echo "### Found $each"
         if ! echo ":$PATH:" | grep -s ":$each:" >/dev/null; then
@@ -106,14 +85,6 @@ Linux-x86_64)
     ;;
 esac
 
-# Kludge for lychee or other commands needing openssl-3 dylibs
-# uses dylibs from /Applications/kitty.app/Contents/Frameworks/
-if [[ -z $DYLD_LIBRARY_PATH ]]; then
-    export DYLD_LIBRARY_PATH="/Applications/kitty.app/Contents/Frameworks"
-else
-    export DYLD_LIBRARY_PATH="/Applications/kitty.app/Contents/Frameworks:$DYLD_LIBRARY_PATH"
-fi
-
 # Some useful environment variables
 if type -p moor >/dev/null; then
     export PAGER=moor
@@ -139,7 +110,7 @@ fi
 
 # Include directory name in iTerm tab titles by default
 if [[ -n $ITERM_SESSION_ID ]]; then
-    export PROMPT_COMMAND='echo -ne "\033];${PWD##*/}\007"; '
+    PROMPT_COMMAND='echo -ne "\033];${PWD##*/}\007"; '
 fi
 
 # Prompts
@@ -168,6 +139,11 @@ if [[ -n $SSH_TTY || -n $SSH_CONNECTION ]]; then
     BE_COLOR="${YELLOW}"
 fi
 export PS1="${TBAR}${BE_COLOR}\t \u@\h:\W ${GPROMPT}${BE_COLOR}\$${NO_COLOR} "
+
+# mise (activate requires "$HOME/.local/bin" in PATH)
+if command -v mise >/dev/null 2>&1; then
+    eval "$(mise activate bash)"
+fi
 
 # Define aliases
 if [[ -f ~/.bash_aliases ]]; then

@@ -13,7 +13,7 @@
 # "Double Tap" to restore elevated path order
 for each in \
     $HOME/.cargo/bin \
-    $HOME/.volta/bin \
+    $HOME/.local/share/mise/shims \
     $HOME/.swiftly/bin \
     $HOME/.local/bin \
     $HOME/bin; do
@@ -24,3 +24,10 @@ for each in \
 done
 
 # Others from .zshenv can remain at the end of $PATH
+
+# Setup JAVA_HOME
+if /usr/libexec/java_home >/dev/null 2>/dev/null; then
+    JAVA_HOME=$(/usr/libexec/java_home)
+    export JAVA_HOME
+fi
+
