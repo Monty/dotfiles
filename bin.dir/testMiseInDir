@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Show which mise-managed tools are active in a directory, where each
+# command resolves, and its version. Replaces testVoltaInDir.
+
+if [[ $# -gt 1 || ${1:-} == -h || ${1:-} == --help ]]; then
+    printf "Usage: %s [DIRECTORY]\n\n" "${0##*/}"
+    printf "Show mise's active tools in DIRECTORY (default: current directory)\n"
+    printf "and which config pins them, then where node, npm, prettier, eslint,\n"
+    printf "and tree-sitter resolve.\n"
+    exit 1
+fi
+
+cd "${1:-.}" || exit
+
+printf "In %s:\n\n" "$PWD"
+
+# Active tools, their versions, and the config file that set each one
+mise ls --current
+printf "\n"
+
+printf "==> "
+type mise
+printf "mise --version is: %s\n\n" "$(mise --version)"
+
+for tool in node npm prettier eslint tree-sitter; do
+    printf "==> "
+    if type "$tool" 2>/dev/null; then
+        printf "%s --version is: %s\n\n" "$tool" "$("$tool" --version 2>&1 | head -1)"
+    else
+        printf "%s not found\n\n" "$tool"
+    fi
+done
