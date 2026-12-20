@@ -2,7 +2,7 @@
 # Used to format AWK files in CotEditor
 # Requires prettier-plugin-awk: https://github.com/Beaglefoot/prettier-plugin-awk
 
-prettier_output=$("$HOME"/.volta/bin/prettier --write "$1" 2>&1)
+prettier_output=$("$HOME"/.local/share/mise/shims/prettier --write "$1" 2>&1)
 prettier_exit=$?
 
 if [[ $prettier_exit -ne 0 ]]; then

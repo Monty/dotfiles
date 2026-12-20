@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Used to format CSS, HTML, JSON, & YAML files in CotEditor
 
-prettier_output=$("$HOME"/.volta/bin/prettier --write "$1" 2>&1)
+prettier_output=$("$HOME"/.local/share/mise/shims/prettier --write "$1" 2>&1)
 prettier_exit=$?
 
 if [[ $prettier_exit -ne 0 ]]; then

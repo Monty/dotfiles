@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Used to format JavaScript files in CotEditor
 
-eslint_output=$("$HOME"/.volta/bin/eslint --fix --config \
+eslint_output=$("$HOME"/.local/share/mise/shims/eslint --fix --config \
     "$HOME"/Projects/WhatsStreamingToday/eslint.config.mjs "$1" 2>&1)
 eslint_exit=$?
 
@@ -15,4 +15,4 @@ if [[ $eslint_exit -ne 0 ]]; then
     exit 0
 fi
 
-"$HOME"/.volta/bin/prettier --write "$1"
+"$HOME"/.local/share/mise/shims/prettier --write "$1"
