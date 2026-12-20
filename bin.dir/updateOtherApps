@@ -27,8 +27,8 @@ help() {
 updateOtherApps
 
 Install or update the following apps:
-    kitty volta node npm eslint playwright pnpm prettier tree-sitter
-    jotbird black ruff cot sass shellcheck swift swiftformat fastfetch mo
+    kitty mise node npm eslint prettier tree-sitter jotbird
+    black ruff cot sass shellcheck swift swiftformat fastfetch mo
 
 USAGE:
     updateOtherApps [OPTIONS]
@@ -104,16 +104,16 @@ EOF
                 curl -L https://sw.kovidgoyal.net/kitty/installer.sh |
                     sh /dev/stdin launch=n
                 ;;
-            volta)
-                # JavaScript toolchain manager for Node, npm, and yarn
+            mise)
+                # Polyglot tool version manager (replaced Volta)
                 printf "Installing %s...\n" "$app"
-                curl https://get.volta.sh | bash -s -- --skip-setup
+                mise self-update --yes
                 ;;
             node)
                 # JavaScript runtime built on Chrome's V8 engine
                 printf "Installing %s...\n" "$app"
-                printf "${INFO} Volta only installs the latest LTS version\n"
-                volta install node
+                printf "${INFO} mise tracks Node LTS (see ~/.config/mise/config.toml)\n"
+                mise up node
                 ;;
             npm)
                 # Package manager for Node and JavaScript
@@ -123,32 +123,22 @@ EOF
             eslint)
                 # Pluggable linter and static analyzer for JavaScript
                 printf "Installing %s...\n" "$app"
-                volta install eslint
-                ;;
-            playwright)
-                # Browser automation and end-to-end testing framework
-                printf "Installing %s...\n" "$app"
-                volta install playwright
-                ;;
-            pnpm)
-                # Fast, efficient package manager for Node and JavaScript
-                printf "Installing %s...\n" "$app"
-                volta install pnpm
+                mise up npm:eslint
                 ;;
             prettier)
                 # Opinionated code formatter for JS, CSS, HTML, and more
                 printf "Installing %s...\n" "$app"
-                volta install prettier
+                mise up npm:prettier
                 ;;
             tree-sitter)
                 # Parser generator and incremental parsing library
                 printf "Installing %s...\n" "$app"
-                volta install tree-sitter-cli
+                mise up npm:tree-sitter-cli
                 ;;
             jotbird)
                 # Publish Markdown from the command line
                 printf "Installing %s...\n" "$app"
-                volta install jotbird
+                mise up npm:jotbird
                 ;;
             black)
                 # Uncompromising Python code formatter

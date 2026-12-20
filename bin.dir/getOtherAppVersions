@@ -25,7 +25,8 @@ help() {
 getOtherAppVersions
 
 Lists various installed applications with their --version.
-Compares that with the latest versions from their GitHub repo.
+Compares that with the latest versions from their GitHub repo
+(Node is compared with the latest LTS release from nodejs.org).
 
 USAGE:
     getOtherAppVersions [OPTIONS]
@@ -90,11 +91,10 @@ repos=(
     "fastfetch-cli/fastfetch"
     "jotbirdhq/jotbird-cli"
     "kovidgoyal/kitty"
+    "jdx/mise"
     "tw93/mole"
     "nodejs/node"
     "npm/cli"
-    "microsoft/playwright"
-    "pnpm/pnpm"
     "prettier/prettier"
     "astral-sh/ruff"
     "sass/dart-sass"
@@ -102,7 +102,6 @@ repos=(
     "swiftlang/swift"
     "nicklockwood/SwiftFormat"
     "tree-sitter/tree-sitter"
-    "volta-cli/volta"
 )
 
 # Helper to map repo names to their local binary commands
@@ -123,6 +122,14 @@ get_binary_name() {
 # Get latest version from GitHub
 get_github_latest() {
     local repo="$1"
+    # Node: mise tracks LTS, so compare against the newest LTS release,
+    # not GitHub's latest (which can be a Current or alpha release)
+    if [[ $repo == "nodejs/node" ]]; then
+        curl -s "https://nodejs.org/dist/index.json" |
+            jq -r --arg r "$repo" \
+                '[.[] | select(.lts != false)][0] | "\($r) \(.version) \(.date)"' 2>/dev/null
+        return
+    fi
     # Use GITHUB_TOKEN environment variable if available
     if [[ -f "$HOME/.tokens" ]]; then
         # shellcheck source=/dev/null
