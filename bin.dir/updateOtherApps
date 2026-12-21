@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Update command line utilities that have GitHub repos
 # If you install new ones, add them to the install section below
+#
+# shellcheck disable=SC2311  # fmtElapsed can't fail; set -e loss is harmless
 
 # Prevent cascading or pipe failures
-set -euo pipefail
+set -Eeuo pipefail
 
 # trap and locate errors that might arise from pipefail
 trap 'printf "${ERROR} at or near line %s:\n\t%s\n" \
@@ -21,6 +23,33 @@ function cleanup() {
 ERROR="\e[0;31m[Error]\e[0m"
 WARNING="\e[0;33m[Warning]\e[0m"
 INFO="\e[0;34m[Info]\e[0m"
+
+# Print seconds as "42 seconds" or "3 minutes 7 seconds"
+fmtElapsed() {
+    local mins=$(($1 / 60)) secs=$(($1 % 60))
+    local m_unit=minutes s_unit=seconds
+    [[ $mins -eq 1 ]] && m_unit=minute
+    [[ $secs -eq 1 ]] && s_unit=second
+    if [[ $mins -gt 0 ]]; then
+        printf "%d %s %d %s" "$mins" "$m_unit" "$secs" "$s_unit"
+    else
+        printf "%d %s" "$secs" "$s_unit"
+    fi
+}
+
+# EXIT trap: report how the run ended and how long it took
+# Armed only after startup checks, so bad options etc. print no time
+reportElapsed() {
+    local status=$? # must be the first line
+    local outcome
+    case $status in
+    0) outcome=Completed ;;
+    130 | 143) outcome=Interrupted ;;
+    *) outcome="Failed (exit $status)" ;;
+    esac
+    printf "==> %s on %s in %s\n" "$outcome" "$(date)" \
+        "$(fmtElapsed "$SECONDS")"
+}
 
 help() {
     cat <<EOF
@@ -66,6 +95,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Start timing; report elapsed time on any exit from here on
+date
+SECONDS=0 # bash builtin: start elapsed seconds timer
+trap reportElapsed EXIT
+
 printf "==> Checking GitHub repos for apps to update:\n"
 
 appsNeedingUpdate=$(~/bin/getOtherAppVersions -u)
@@ -88,6 +122,7 @@ EOF
     # shellcheck disable=SC2059
     install_apps() {
         local apps_to_update="$1"
+        local stepStart
 
         # Install each app that needs updating
         while IFS= read -r line; do
@@ -96,6 +131,10 @@ EOF
 
             # Extract just the app name (first word before whitespace)
             app=$(echo "$line" | awk '{print $1}')
+
+            # Timestamp each step so a stalled one is easy to spot
+            stepStart=$SECONDS
+            printf "[%s] " "$(date +%H:%M:%S)"
 
             case "$app" in
             kitty)
@@ -178,7 +217,7 @@ EOF
                 download_url="https://github.com/koalaman/shellcheck/releases/download/v${latest_version}/${asset}"
                 curl -sL "$download_url" -o "$asset"
                 tar -xzf "$asset" --strip-components=1 "shellcheck-v${latest_version}/shellcheck"
-                mv shellcheck "$(dirname "$(which shellcheck)")"
+                mv shellcheck "$(dirname "$(command -v shellcheck)")"
                 rm -f "$asset"
                 ;;
             swift)
@@ -215,7 +254,7 @@ EOF
                 curl -sL "$download_url" -o "$asset"
                 tar -xzf "$asset" --strip-components=3 \
                     "fastfetch-macos-universal/usr/bin/fastfetch"
-                mv fastfetch "$(dirname "$(which fastfetch)")"
+                mv fastfetch "$(dirname "$(command -v fastfetch)")"
                 rm -f "$asset"
                 ;;
             mo)
@@ -229,6 +268,9 @@ EOF
                 printf "${WARNING} Unknown app: %s (skipping)\n" "$app"
                 ;;
             esac
+            if ((SECONDS - stepStart > 0)); then
+                printf "    done in %s\n" "$(fmtElapsed $((SECONDS - stepStart)))"
+            fi
         done <<<"$apps_to_update"
 
         printf "\n==> All app versions after update\n"

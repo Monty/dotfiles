@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Update known Go files from ~/go/bin
 # If you install new ones, add them to the install section below
+#
+# shellcheck disable=SC2311  # fmtElapsed can't fail; set -e loss is harmless
 
 # Prevent cascading or pipe failures
-set -euo pipefail
+set -Eeuo pipefail
 
 # trap and locate errors that might arise from pipefail
 trap 'printf "${ERROR} at or near line %s:\n\t%s\n" \
@@ -23,6 +25,33 @@ function cleanup() {
 ERROR="\e[0;31m[Error]\e[0m"
 WARNING="\e[0;33m[Warning]\e[0m"
 INFO="\e[0;34m[Info]\e[0m"
+
+# Print seconds as "42 seconds" or "3 minutes 7 seconds"
+fmtElapsed() {
+    local mins=$(($1 / 60)) secs=$(($1 % 60))
+    local m_unit=minutes s_unit=seconds
+    [[ $mins -eq 1 ]] && m_unit=minute
+    [[ $secs -eq 1 ]] && s_unit=second
+    if [[ $mins -gt 0 ]]; then
+        printf "%d %s %d %s" "$mins" "$m_unit" "$secs" "$s_unit"
+    else
+        printf "%d %s" "$secs" "$s_unit"
+    fi
+}
+
+# EXIT trap: report how the run ended and how long it took
+# Armed only after startup checks, so bad options etc. print no time
+reportElapsed() {
+    local status=$? # must be the first line
+    local outcome
+    case $status in
+    0) outcome=Completed ;;
+    130 | 143) outcome=Interrupted ;;
+    *) outcome="Failed (exit $status)" ;;
+    esac
+    printf "==> %s on %s in %s\n" "$outcome" "$(date)" \
+        "$(fmtElapsed "$SECONDS")"
+}
 
 help() {
     cat <<EOF
@@ -92,6 +121,7 @@ cd ~/go/releases || exit 1
 currentVersion=$(go version | awk '{print $3}')
 latestVersion=$(curl -s 'https://go.dev/dl/?mode=json' | jq -r '.[0].version')
 
+date
 printf "Your installed go version is %s, the latest is %s\n" \
     "$currentVersion" "$latestVersion"
 
@@ -118,6 +148,10 @@ else
     printf "You already have the most recent version of Go\n\n"
 fi
 
+# Start timing; report elapsed time on any exit from here on
+SECONDS=0 # bash builtin: start elapsed seconds timer
+trap reportElapsed EXIT
+
 printf "==> Looking in ~/go/bin for Go apps to update:\n"
 
 appsNeedingUpdate=$(~/bin/getGoAppVersions -u)
@@ -139,6 +173,7 @@ EOF
 
     install_apps() {
         local apps_to_update="$1"
+        local stepStart
 
         # Install each app that needs updating
         while IFS= read -r line; do
@@ -147,6 +182,10 @@ EOF
 
             # Extract just the app name (first word before whitespace)
             app=$(echo "$line" | awk '{print $1}')
+
+            # Timestamp each step so a stalled one is easy to spot
+            stepStart=$SECONDS
+            printf "[%s] " "$(date +%H:%M:%S)"
 
             case "$app" in
             gocloc)
@@ -190,6 +229,9 @@ EOF
                 printf "${WARNING} Unknown app: %s (skipping)\n" "$app"
                 ;;
             esac
+            if ((SECONDS - stepStart > 0)); then
+                printf "    done in %s\n" "$(fmtElapsed $((SECONDS - stepStart)))"
+            fi
         done <<<"$apps_to_update"
 
         printf "\n==> All Go app versions after update\n\n"
