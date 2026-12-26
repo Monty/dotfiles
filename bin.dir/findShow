@@ -1,33 +1,19 @@
 #!/usr/bin/env bash
+#
+# Print shows and episodes from the latest streaming catalogs in $WS
+# using a case insensitive search for the exact text.
 
-cd "$WS" || exit
-
-ACORN=$(find Acorn_TV_ShowsEpisodes*csv | tail -1)
-BBOX=$(find BBox_TV_ShowsEpisodes*csv | tail -1)
-MHZ=$(find MHz_TV_ShowsEpisodes*csv | tail -1)
-OPB=$(find OPB_TV_ShowsEpisodes*csv | tail -1)
-
-# echo ACORN=$ACORN
-# echo BBOX=$BBOX
-# echo MHZ=$MHZ
-# echo OPB=$OPB
-
-if [ "$(grep -i -c "$*" "$ACORN")" != 0 ]; then
-    echo "==> From $ACORN"
-    rg -S --color always "$*" "$ACORN" | cut -f 1
+if (($# == 0)); then
+    echo "usage: ${0##*/} <text to find>, e.g. ${0##*/} \"maigret (2025)\"" >&2
+    exit 2
 fi
 
-if [ "$(grep -i -c "$*" "$BBOX")" != 0 ]; then
-    echo "==> From $BBOX"
-    rg -S --color always "$*" "$BBOX" | cut -f 1
-fi
+cd "${WS:?is not set}" || exit
 
-if [ "$(grep -i -c "$*" "$MHZ")" != 0 ]; then
-    echo "==> From $MHZ"
-    rg -S --color always "$*" "$MHZ" | cut -f 1
-fi
-
-if [ "$(grep -i -c "$*" "$OPB")" != 0 ]; then
-    echo "==> From $OPB"
-    rg -S --color always "$*" "$OPB" | cut -f 1
-fi
+for service in Acorn Apple BBox MHz OPB; do
+    csv=$(find "$service"_TV_ShowsEpisodes*csv | tail -1)
+    if matches=$(rg -F -i --color always -e "$*" "$csv"); then
+        echo "==> From $csv"
+        cut -f 1 <<<"$matches"
+    fi
+done
