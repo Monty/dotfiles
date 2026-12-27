@@ -20,8 +20,6 @@ if [[ -f ~/.directory_shortcuts ]]; then
 fi
 
 # Global Preferences
-# shellcheck disable=SC2155
-export PAGER=$(command -v moor || echo "less")
 export LESS=seMi
 export EDITOR=/usr/bin/vim
 export CLICOLOR=1
@@ -82,3 +80,7 @@ for each in \
         path+=("$each")
     fi
 done
+
+# Must come after PATH is complete, since moor is in ~/go/bin
+# shellcheck disable=SC2155
+export PAGER=$(command -v moor || echo "less")
