@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#
+#  Extract most recent LLM sessions
+
+cd "$AIS/Claude/x3-convert_json" || exit
+
+./extract_sessions "$@"

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#
+# Print list of shows watched from $CE/All_watched_by_title.ods
+# using a case insensitive search.
+
+if (($# == 0)); then
+    echo "usage: ${0##*/} <text to find>, e.g. ${0##*/} coastal unit" >&2
+    exit 2
+fi
+
+cd "${CE:?is not set}" || exit
+
+rg -N -i -F --pre "$HOME/bin/odsRows.py" -e "$*" All_watched_by_title.ods

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#
+#  Search macOS Messages
+
+cd "$AIS/Claude/x4-extract_messages" || exit
+
+./search_messages.py "$@"
