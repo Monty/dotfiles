@@ -1,4 +1,25 @@
 #!/usr/bin/env bash
-# List all apps of Kind: Intel
+# List all apps of Kind: Intel, and executables with Intel code but no arm64
 
-system_profiler SPApplicationsDataType -detailLevel mini | rg -B 5 -A 2 'Intel'
+printf "==> Using system_profiler\n"
+system_profiler SPApplicationsDataType -detailLevel mini | rg -B 5 -A 2 'Kind: Intel'
+
+printf "==> Using lipo -archs\n"
+
+for cmd in fd lipo; do
+    command -v "$cmd" >/dev/null || {
+        printf "%s not found, scan skipped\n" "$cmd" >&2; exit 1
+    }
+done
+sudo -v || {
+    printf "sudo failed, scan skipped\n" >&2; exit 1
+}
+
+# The "." is fd's pattern (match everything), not a directory
+sudo fd -E chuck.dylib -u -t x . ~/.cargo/bin ~/.local ~/Projects /usr/local /opt \
+    /Library/Printers /Library/Audio "/Library/Application Support" \
+    -x sh -c '
+    case $(lipo -archs "$1" 2>/dev/null) in
+        *arm64*)  ;;
+        *x86_64*) printf "%s\n" "$1" ;;
+    esac' sh {} 2>/dev/null | sort
