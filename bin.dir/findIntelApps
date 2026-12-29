@@ -5,6 +5,7 @@ printf "==> Using system_profiler\n"
 system_profiler SPApplicationsDataType -detailLevel mini | rg -B 5 -A 2 'Kind: Intel'
 
 printf "==> Using lipo -archs\n"
+printf "==> Ignore helix/.../chuck.dylib\n"
 
 for cmd in fd lipo; do
     command -v "$cmd" >/dev/null || {
@@ -16,7 +17,7 @@ sudo -v || {
 }
 
 # The "." is fd's pattern (match everything), not a directory
-sudo fd -E chuck.dylib -u -t x . ~/.cargo/bin ~/.local ~/Projects /usr/local /opt \
+sudo fd -u -t x . ~/.cargo/bin ~/.local ~/Projects /usr/local /opt \
     /Library/Printers /Library/Audio "/Library/Application Support" \
     -x sh -c '
     case $(lipo -archs "$1" 2>/dev/null) in
